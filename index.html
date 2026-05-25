@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Task Hub — DEPW Cebu City</title>
+  <style>
+    /* PROFESSIONAL THEME */
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface-2: #f7f9fc;
+      --border: #d1dce8;
+      --border-strong: #b0bec5;
+      --text-primary: #1a2332;
+      --text-secondary: #546e7a;
+      --text-muted: #90a4ae;
+      --accent: #1565c0;
+      --accent-hover: #0d47a1;
+      --accent-light: #e3f0ff;
+      --accent-text: #ffffff;
+      --success: #2e7d32;
+      --warning: #e65100;
+      --danger: #c62828;
+      --header-bg: #1a2332;
+      --header-text: #ffffff;
+      --radius: 6px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .topbar-title { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em; }
+    .topbar-sub { font-size: 0.72rem; color: #90a4ae; margin-top: 1px; }
+    .topbar-date { font-size: 0.78rem; color: #90a4ae; }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 28px 24px; }
+
+    /* Page title */
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+    .page-header p { color: var(--text-secondary); font-size: 0.875rem; }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-header-icon { font-size: 16px; }
+    .panel-header h2 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .panel-body { padding: 20px; }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .required::after { content: ' *'; color: var(--danger); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--text-primary);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(21,101,192,0.12);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .form-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Urgency selector */
+    .urgency-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .urgency-option { display: none; }
+    .urgency-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 8px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      user-select: none;
+    }
+    .urgency-label:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .urgency-dot { width: 12px; height: 12px; border-radius: 50%; margin-bottom: 2px; }
+    .urgency-name { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .urgency-desc { font-size: 0.7rem; color: var(--text-muted); line-height: 1.3; }
+
+    #urg-critical + .urgency-label .urgency-dot { background: #ef4444; }
+    #urg-high     + .urgency-label .urgency-dot { background: #f97316; }
+    #urg-normal   + .urgency-label .urgency-dot { background: #eab308; }
+    #urg-low      + .urgency-label .urgency-dot { background: #22c55e; }
+
+    #urg-critical:checked + .urgency-label { border-color: #ef4444; background: #fef2f2; }
+    #urg-high:checked     + .urgency-label { border-color: #f97316; background: #fff7ed; }
+    #urg-normal:checked   + .urgency-label { border-color: #eab308; background: #fefce8; }
+    #urg-low:checked      + .urgency-label { border-color: #22c55e; background: #f0fdf4; }
+
+    /* File upload zone */
+    .file-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      background: var(--surface-2);
+    }
+    .file-zone:hover, .file-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .file-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .file-zone-icon { font-size: 28px; margin-bottom: 8px; }
+    .file-zone-text { font-size: 0.875rem; color: var(--text-secondary); }
+    .file-zone-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* File list */
+    .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+    }
+    .file-item-icon { font-size: 16px; flex-shrink: 0; }
+    .file-item-name { flex: 1; color: var(--text-primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item-size { color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+    .file-item-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 18px;
+      padding: 0 2px; line-height: 1;
+      transition: color 0.1s; flex-shrink: 0;
+    }
+    .file-item-remove:hover { color: var(--danger); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 20px;
+      background: var(--accent); color: var(--accent-text);
+      border: none; border-radius: var(--radius);
+      font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+      letter-spacing: 0.01em;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface); color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    .form-actions {
+      display: flex; align-items: center;
+      justify-content: flex-end; gap: 10px;
+      padding-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 3px; background: var(--border);
+      border-radius: 99px; margin-top: 14px;
+      overflow: hidden; display: none;
+    }
+    .progress-bar.visible { display: block; }
+    .progress-fill {
+      height: 100%; background: var(--accent);
+      border-radius: 99px; transition: width 0.3s ease;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 999;
+    }
+    .toast {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      min-width: 300px; max-width: 400px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left: 4px solid #2e7d32; }
+    .toast.error   { border-left: 4px solid var(--danger); }
+    .toast-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+    .toast-body { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 0.875rem; color: var(--text-primary); }
+    .toast-msg { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+    .toast-close { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 20px; line-height: 1; padding: 0; flex-shrink: 0; }
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .urgency-grid { grid-template-columns: repeat(2, 1fr); }
+      .topbar-date { display: none; }
+      .toast { min-width: 260px; }
+      .config-url-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-icon">⚙</div>
+    <div>
+      <div class="topbar-title">Daily Task Hub</div>
+      <div class="topbar-sub">Dept. of Engineering &amp; Public Works — Cebu City</div>
+    </div>
+  </div>
+  <div class="topbar-date" id="topbarDate"></div>
+</header>
+
+<main class="container">
+
+  <div class="page-header">
+    <h1>Submit New Task</h1>
+    <p>Fill in the task details below. Files will be uploaded to Google Drive and logged to the task tracker automatically.</p>
+  </div>
+
+  <form id="taskForm" onsubmit="handleSubmit(event)">
+
+    <!-- Task details -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-header-icon">📋</span>
+        <h2>Task Details</h2>
+      </div>
+      <div class="panel-body">
+
+        <div class="form-group">
+          <label class="required" for="title">Task Title</label>
+          <input type="text" id="title" required
+            placeholder="e.g. Road inspection — Brgy. Lahug Km 4">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="required" for="type">Category</label>
+            <select id="type" required>
+              <option value="" disabled selected>Select category…</option>
+              <option value="POWE">POWE</option>
+              <option value="Communication">Communication</option>
+              <option value="BAC">BAC</option>
+              <option value="RBIS">RBIS</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dueDate">Due Date</label>
+            <input type="date" id="dueDate">
+            <div class="form-hint">Leave blank if no specific deadline.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="required">Urgency Level</label>
+          <div class="urgency-grid">
+            <div>
+              <input type="radio" class="urgency-option" name="urgency" id="urg-critical" value="critical" required>
+              <label class="urgency-label" for="urg-critical">
+                <span class="urgency-dot"></span>
+                <span class="urgency-name">Critical</span>
+                <span class="urgency-desc">Act today</span>
+              </label>
+            </div>
+            <div>
+              <input type="radio" class="urgency-option" name="urgency" id="urg-high" value="high">
+              <label class="urgency-label" for="urg-high">
+                <span class="urgency-dot"></span>
+                <span class="urgency-name">High</span>
+                <span class="urgency-desc">1–3 days</span>
+              </label>
+            </div>
+            <div>
+              <input type="radio" class="urgency-option" name="urgency" id="urg-normal" value="normal" checked>
+              <label class="urgency-label" for="urg-normal">
+                <span class="urgency-dot"></span>
+                <span class="urgency-name">Normal</span>
+                <span class="urgency-desc">This week</span>
+              </label>
+            </div>
+            <div>
+              <input type="radio" class="urgency-option" name="urgency" id="urg-low" value="low">
+              <label class="urgency-label" for="urg-low">
+                <span class="urgency-dot"></span>
+                <span class="urgency-name">Low</span>
+                <span class="urgency-desc">No deadline</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0">
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="3"
+            placeholder="Additional details, observations, or instructions…"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Attachments -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-header-icon">📎</span>
+        <h2>Attachments</h2>
+      </div>
+      <div class="panel-body">
+
+        <div class="file-zone" id="fileZone">
+          <input type="file" id="fileInput" multiple
+            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+            onchange="handleFileSelect(this.files)">
+          <div class="file-zone-icon">📁</div>
+          <div class="file-zone-text">Click to browse or drag &amp; drop files here</div>
+          <div class="file-zone-hint">Photos auto-compressed before upload · PDFs, Word &amp; Excel also accepted · 10 MB limit per file</div>
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">Clear Form</button>
+      <button type="submit" class="btn" id="submitBtn">
+        <span id="submitLabel">Submit Task</span>
+      </button>
+    </div>
+
+  </form>
+
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbxOEDzk-xH9NCEs_n3i0cq7H6GVQIXDk9JAv9mr_H_1X1Ot3AhdHNoZFuvAO07Y6_K32g/exec";
+  let selectedFiles = [];
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("topbarDate").textContent = new Date().toLocaleDateString("en-PH", {
+      weekday: "short", year: "numeric", month: "short", day: "numeric"
+    });
+    setupDragDrop();
+  });
+
+  function setupDragDrop() {
+    const zone = document.getElementById("fileZone");
+    zone.addEventListener("dragover",  (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+    zone.addEventListener("dragleave", ()  => zone.classList.remove("drag-over"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      handleFileSelect(e.dataTransfer.files);
+    });
+  }
+
+  function handleFileSelect(files) {
+    const MAX = 10 * 1024 * 1024;
+    Array.from(files).forEach((f) => {
+      if (f.size > MAX) { showToast("error", "File Too Large", `${f.name} exceeds 10 MB.`); return; }
+      if (selectedFiles.find((x) => x.file.name === f.name && x.file.size === f.size)) return;
+      selectedFiles.push({ file: f, name: f.name, size: f.size, type: f.type });
+    });
+    renderFileList();
+    document.getElementById("fileInput").value = "";
+  }
+
+  function removeFile(i) {
+    selectedFiles.splice(i, 1);
+    renderFileList();
+  }
+
+  function renderFileList() {
+    const icons = { "application/pdf": "📄", "application/msword": "📝", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "📝" };
+    document.getElementById("fileList").innerHTML = selectedFiles.map((f, i) => {
+      const icon = f.type.startsWith("image/") ? "🖼️" : (icons[f.type] || "📎");
+      const size = f.size < 1024 * 1024 ? (f.size / 1024).toFixed(1) + " KB" : (f.size / (1024*1024)).toFixed(1) + " MB";
+      return `<div class="file-item">
+        <span class="file-item-icon">${icon}</span>
+        <span class="file-item-name" title="${f.name}">${f.name}</span>
+        <span class="file-item-size">${size}</span>
+        <button type="button" class="file-item-remove" onclick="removeFile(${i})" title="Remove">×</button>
+      </div>`;
+    }).join("");
+  }
+
+  // Compress images to max 1920px / 80% quality before uploading
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const MAX = 1920;
+        let { width, height } = img;
+        if (width > MAX) { height = Math.round(height * MAX / width); width = MAX; }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => resolve(new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" })),
+          "image/jpeg", 0.82
+        );
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  async function fileToBase64(file) {
+    const processed = file.type.startsWith("image/") ? await compressImage(file) : file;
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(processed);
+    });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    const btn   = document.getElementById("submitBtn");
+    const label = document.getElementById("submitLabel");
+    const bar   = document.getElementById("progressBar");
+    const fill  = document.getElementById("progressFill");
+
+    btn.disabled = true;
+    label.innerHTML = '<span class="spinner"></span> Processing…';
+    bar.classList.add("visible");
+    fill.style.width = "10%";
+
+    try {
+      // Convert files to base64
+      const filePayloads = [];
+      for (let i = 0; i < selectedFiles.length; i++) {
+        fill.style.width = `${10 + (i / selectedFiles.length) * 50}%`;
+        filePayloads.push({
+          name: selectedFiles[i].name,
+          type: selectedFiles[i].type || "application/octet-stream",
+          data: await fileToBase64(selectedFiles[i].file),
+        });
+      }
+
+      fill.style.width = "70%";
+      label.innerHTML = '<span class="spinner"></span> Submitting…';
+
+      const payload = {
+        action: "logTask",
+        task: {
+          title:       document.getElementById("title").value.trim(),
+          type:        document.getElementById("type").value,
+          urgency:     document.querySelector('input[name="urgency"]:checked')?.value || "normal",
+          dueDate:     document.getElementById("dueDate").value,
+          notes:       document.getElementById("notes").value.trim(),
+          submittedAt: new Date().toISOString(),
+          files:       filePayloads,
+        },
+      };
+
+      // Send as plain text body — avoids CORS preflight with GAS
+      const res  = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
+      fill.style.width = "90%";
+
+      const text = await res.text();
+      let result;
+      try { result = JSON.parse(text); } catch { result = { success: false, error: text }; }
+
+      fill.style.width = "100%";
+
+      if (result.success) {
+        const fileMsg = result.fileCount > 0 ? ` ${result.fileCount} file(s) uploaded to Drive.` : "";
+        showToast("success", "Task Logged", `${result.taskId} added to tracker.${fileMsg}`);
+        resetForm();
+      } else {
+        throw new Error(result.error || "Unknown server error.");
+      }
+
+    } catch (err) {
+      showToast("error", "Submission Failed", err.message || "Could not reach the server. Check the Web App URL.");
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      label.textContent = "Submit Task";
+      setTimeout(() => { bar.classList.remove("visible"); fill.style.width = "0%"; }, 800);
+    }
+  }
+
+  function resetForm() {
+    document.getElementById("taskForm").reset();
+    document.getElementById("urg-normal").checked = true;
+    selectedFiles = [];
+    renderFileList();
+  }
+
+  function showToast(type, title, msg) {
+    const t = document.createElement("div");
+    t.className = `toast ${type}`;
+    t.innerHTML = `
+      <span class="toast-icon">${type === "success" ? "✅" : "❌"}</span>
+      <div class="toast-body">
+        <div class="toast-title">${title}</div>
+        <div class="toast-msg">${msg}</div>
+      </div>
+      <button class="toast-close" onclick="this.closest('.toast').remove()">×</button>`;
+    document.getElementById("toastContainer").appendChild(t);
+    setTimeout(() => t.remove(), 6000);
+  }
+</script>
+</body>
+</html>
